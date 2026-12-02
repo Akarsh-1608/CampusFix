@@ -1,0 +1,18 @@
+# CampusFix Architecture Map
+
+## Current State
+- **Phase**: MongoDB Atlas & Mongoose Migration Complete (Production-Ready CampusFix Application)
+- **Workspace**: `c:\Users\akars\OneDrive\Desktop\CampusFix`
+
+## Directory Structure
+- `server/` — Express.js REST API, MongoDB Atlas (`mongoose`), JWT + refresh token auth, Mongoose models, validators, middleware, repositories, services, controllers.
+- `client/` — React + Vite + Tailwind CSS + React Router + Axios + Lucide React SaaS frontend.
+
+## Changelog
+- Initialized `ARCH_MAP.md` and workspace structure.
+- Implemented Phase 1 backend (`server/`) with PostgreSQL schema migration (`001_initial_schema.sql`), migration/seed scripts, JWT + rotating refresh token authentication, RBAC middleware, Zod validation, and user/dashboard APIs verified by ESLint and 6 Vitest tests. Implemented Phase 1 frontend (`client/`) with React Router, Axios auto-refresh client, Tailwind SaaS layout, login/registration flows, profile settings, and role-based Student, Staff, and Admin dashboards verified by ESLint and `vite build`.
+- Implemented Phase 2 backend (`buildings`, `complaints`, `staff-workload` routes/controllers/services/repositories/validators) with ownership scoping, valid status transition enforcement, staff assignment accept/reject, reopen workflow, and audit/status history verified by 4 new Vitest tests in `complaints.test.js`. Implemented Phase 2 frontend (`CreateComplaintPage`, `ComplaintsListPage`, `ComplaintDetailsPage`, `BuildingsPage`, `UsersManagementPage`, `StaffManagementPage`) with search, filtering, sorting, pagination, and interactive workflow actions verified by ESLint and `vite build`.
+- Implemented Phase 3 backend (`upload.js` Multer validation, `attachmentRepository`, `commentRepository`, `notificationRepository`, `notificationService`, `notificationRoutes`, and JWT-authenticated `socketServer.js`) for access-controlled file uploads, public/internal comments, notifications, and authorized room broadcasts verified by 3 new Vitest tests in `phase3.test.js` (13/13 total passing). Implemented Phase 3 frontend (`SocketContext`, `NotificationsPage`, `AuthenticatedImage`, live unread badges, photo uploads on creation/details, and real-time dashboard/ticket refresh) verified by ESLint and `vite build`.
+- Implemented Phase 4 backend (`analytics` and `audit-logs` APIs, `ioredis` + BullMQ `queues.js`/`processors.js`/`worker.js` for async notifications, hourly overdue reminders, and daily maintenance reports) plus `Dockerfile`s, `nginx.conf`, and `docker-compose.yml`, verified by 3 new Vitest tests in `analytics.test.js` (16/16 total passing). Implemented Phase 4 frontend (`AnalyticsPage`, `AuditLogsPage`, `analyticsService`) verified by ESLint and `vite build`.
+- Completed Phase 5 production hardening (`env.js` strict production secret checks, multi-origin CORS, dynamic Socket.IO token callback, React `ErrorBoundary`, student Submitted-complaint edit UI, `hooks/` extraction eliminating all ESLint warnings, root `.env.example`, and full `README.md`) with 0 ESLint errors/warnings, 16/16 passing Vitest tests, and a clean `vite build`.
+- Migrated backend database layer from PostgreSQL (`pg`) to MongoDB Atlas (`mongoose`), adding Mongoose models (`User`, `Building`, `Complaint`, `ComplaintComment`, `Notification`, `AuditLog`, `RefreshToken`, `Counter`), ObjectId Zod validation, Mongoose repositories/aggregations, MongoDB seed script, and graceful shutdown. Verified live MongoDB Atlas connectivity via `testConnection()`, 0 ESLint errors/warnings across `server/` and `client/`, 20/20 passing Vitest tests across 5 test files, and a clean `vite build`.
