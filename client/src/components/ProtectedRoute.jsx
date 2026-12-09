@@ -7,10 +7,10 @@ export function ProtectedRoute({ allowedRoles }) {
 
   if (isInitializing) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-cf-bg">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
-          <p className="text-sm font-medium text-slate-600">Loading workspace...</p>
+          <div className="h-8 w-8 rounded-full border-2 border-orange-500 border-t-transparent animate-spin" />
+          <p className="text-sm font-medium text-cf-muted">Loading workspace...</p>
         </div>
       </div>
     );
@@ -32,8 +32,8 @@ export function PublicOnlyRoute() {
 
   if (isInitializing) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="h-8 w-8 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-cf-bg">
+        <div className="h-8 w-8 rounded-full border-2 border-orange-500 border-t-transparent animate-spin" />
       </div>
     );
   }

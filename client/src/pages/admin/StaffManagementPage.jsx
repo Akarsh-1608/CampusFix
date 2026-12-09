@@ -1,121 +1,189 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Wrench } from 'lucide-react';
-import { getStaffWorkloadRequest, updateUserRoleRequest } from '../../services/userService';
-import { useToast } from '../../hooks/useToast';
+import { Check, Loader2, Save, Wrench } from 'lucide-react';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { COMPLAINT_CATEGORIES } from '../../utils/constants';
+import { useToast } from '../../hooks/useToast';
+import { getStaffWorkloadRequest, updateUserRoleRequest } from '../../services/userService';
 
 export function StaffManagementPage() {
-  const toast = useToast();
+  const { addToast } = useToast();
+
   const [staff, setStaff] = useState([]);
+  const [drafts, setDrafts] = useState({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [savingId, setSavingId] = useState('');
 
   const loadStaff = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
       const list = await getStaffWorkloadRequest();
-      setStaff(list);
+      setStaff(list || []);
+      const initialDrafts = {};
+      (list || []).forEach((member) => {
+        initialDrafts[member.id] = member.staffSpecialization || '';
+      });
+      setDrafts(initialDrafts);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to load maintenance staff.');
+      setError(err.response?.data?.message || 'Unable to load maintenance staff');
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     loadStaff();
   }, [loadStaff]);
 
-  async function handleSpecializationChange(member, specialization) {
+  const handleSaveSpecialization = async (member) => {
+    setSavingId(member.id);
     try {
       await updateUserRoleRequest(member.id, {
         role: 'staff',
-        staffSpecialization: specialization || null,
+        isActive: member.isActive,
+        staffSpecialization: drafts[member.id]?.trim() || null,
       });
-      toast.success(`Updated specialization for ${member.fullName}.`);
+      addToast({
+        type: 'success',
+        title: 'Specialization updated',
+        message: `${member.fullName} trade specialization saved.`,
+      });
       await loadStaff();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update specialization.');
+      addToast({
+        type: 'error',
+        title: 'Save failed',
+        message: err.response?.data?.message || 'Unable to update staff specialization',
+      });
+    } finally {
+      setSavingId('');
     }
-  }
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="cf-page-enter space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Maintenance Staff Directory
+        <h1 className="text-2xl font-bold tracking-tight text-cf-text">
+          Staff Workload &amp; Trades
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          View technician specializations and live active task workload across campus.
+        <p className="mt-1 text-sm text-cf-muted">
+          Track live technician task loads and maintain trade specializations for faster triage.
         </p>
       </div>
 
+      {error && (
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300">
+          {error}
+        </div>
+      )}
+
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 animate-pulse">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-40 rounded-xl border border-slate-200 bg-white" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {[1, 2, 3, 4].map((item) => (
+            <div key={item} className="cf-card h-44 p-5 animate-pulse" />
           ))}
         </div>
       ) : staff.length === 0 ? (
         <EmptyState
           icon={Wrench}
-          title="No maintenance staff accounts"
-          description="Promote a user to the 'staff' role from User & Role Management to assign maintenance tickets."
+          title="No maintenance staff configured"
+          description="Promote users to the staff role in User Management to assign tickets."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {staff.map((member) => (
-            <div
-              key={member.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4"
-            >
-              <div className="flex items-start justify-between gap-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {staff.map((member) => {
+            const busy = savingId === member.id;
+            const changed = (drafts[member.id] ?? '') !== (member.staffSpecialization ?? '');
+            const total = (member.activeTasks || 0) + (member.completedTasks || 0);
+            const activePct = total > 0 ? Math.round(((member.activeTasks || 0) / total) * 100) : 0;
+
+            return (
+              <div key={member.id} className="cf-card p-5 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-base font-bold text-orange-600 dark:text-orange-400">
+                      {member.fullName?.charAt(0)?.toUpperCase() || 'S'}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-base font-semibold text-cf-text">
+                        {member.fullName}
+                      </h3>
+                      <p className="truncate text-xs text-cf-muted">{member.email}</p>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      member.isActive
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-400'
+                    }`}
+                  >
+                    {member.isActive ? 'Available' : 'Inactive'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 rounded-xl bg-cf-elevated/60 p-3 text-center">
+                  <div>
+                    <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
+                      {member.activeTasks ?? 0}
+                    </p>
+                    <p className="text-[11px] font-medium text-cf-muted">Active Tasks</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                      {member.completedTasks ?? 0}
+                    </p>
+                    <p className="text-[11px] font-medium text-cf-muted">Completed</p>
+                  </div>
+                </div>
+
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">{member.fullName}</h2>
-                  <p className="text-xs text-slate-500">{member.email}</p>
-                  {member.phone && <p className="text-xs text-slate-500 mt-0.5">{member.phone}</p>}
+                  <div className="flex justify-between text-[11px] text-cf-muted mb-1">
+                    <span>Current utilization share</span>
+                    <span>{activePct}% active</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-cf-elevated">
+                    <div
+                      className="h-full rounded-full bg-orange-600 transition-all"
+                      style={{ width: `${activePct}%` }}
+                    />
+                  </div>
                 </div>
-                <span
-                  className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${
-                    member.isActive
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {member.isActive ? 'Active' : 'Inactive'}
-                </span>
-              </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-500">
-                  Trade Specialization
-                </label>
-                <select
-                  value={member.staffSpecialization || ''}
-                  onChange={(e) => handleSpecializationChange(member, e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-600 focus:outline-none"
-                >
-                  <option value="">General Maintenance</option>
-                  {COMPLAINT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-center">
-                <div className="rounded-lg bg-amber-50/70 p-2.5">
-                  <p className="text-lg font-semibold text-amber-800">{member.activeTasks}</p>
-                  <p className="text-[11px] font-medium text-amber-700">Active Tasks</p>
+                <div className="flex items-end gap-2 border-t border-cf-border pt-3">
+                  <div className="flex-1">
+                    <label className="block text-xs font-medium text-cf-muted">
+                      Trade specialization
+                    </label>
+                    <input
+                      type="text"
+                      value={drafts[member.id] ?? ''}
+                      onChange={(e) =>
+                        setDrafts((p) => ({ ...p, [member.id]: e.target.value }))
+                      }
+                      placeholder="e.g., Electrical & HVAC, Plumbing"
+                      className="cf-input mt-1 py-2 text-xs"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy || !changed}
+                    onClick={() => handleSaveSpecialization(member)}
+                    className="cf-btn-primary py-2 px-3 text-xs shrink-0"
+                  >
+                    {busy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : changed ? (
+                      <Save className="h-3.5 w-3.5" />
+                    ) : (
+                      <Check className="h-3.5 w-3.5" />
+                    )}
+                    <span>{changed ? 'Save' : 'Saved'}</span>
+                  </button>
                 </div>
-                <div className="rounded-lg bg-emerald-50/70 p-2.5">
-                  <p className="text-lg font-semibold text-emerald-800">{member.completedTasks}</p>
-                  <p className="text-[11px] font-medium text-emerald-700">Completed</p>
-                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

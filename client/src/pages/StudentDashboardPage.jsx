@@ -8,6 +8,10 @@ import {
   PlusCircle,
   AlertTriangle,
   RefreshCw,
+  ArrowRight,
+  Bell,
+  UserCircle,
+  Building2,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
@@ -16,6 +20,7 @@ import { StatCard } from '../components/ui/StatCard';
 import { StatusBadge, PriorityBadge } from '../components/ui/StatusBadge';
 import { DashboardSkeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
+import { CATEGORY_META, COMPLAINT_CATEGORIES, formatShortDate } from '../utils/constants';
 
 export function StudentDashboardPage() {
   const { user } = useAuth();
@@ -53,15 +58,11 @@ export function StudentDashboardPage() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-200 bg-white p-6 text-center">
+      <div className="cf-card p-8 text-center">
         <AlertTriangle className="mx-auto h-8 w-8 text-red-500" />
-        <h2 className="mt-3 text-base font-semibold text-slate-900">Unable to load dashboard</h2>
-        <p className="mt-1 text-sm text-slate-600">{error}</p>
-        <button
-          type="button"
-          onClick={fetchSummary}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-        >
+        <h2 className="mt-3 text-base font-semibold text-cf-text">Unable to load dashboard</h2>
+        <p className="mt-1 text-sm text-cf-muted">{error}</p>
+        <button type="button" onClick={fetchSummary} className="mt-4 cf-btn-primary">
           <RefreshCw className="h-4 w-4" />
           <span>Retry</span>
         </button>
@@ -74,133 +75,211 @@ export function StudentDashboardPage() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-cf-text">
             Welcome back, {user?.fullName}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {user?.hostel || user?.department || 'Student Maintenance Overview'}
+          <p className="mt-1 text-sm text-cf-muted flex items-center gap-1.5">
+            <Building2 className="h-3.5 w-3.5 shrink-0" />
+            <span>{user?.hostel || user?.department || 'Student Maintenance Overview'}</span>
           </p>
         </div>
-        <Link
-          to="/student/complaints/new"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
-        >
+        <Link to="/student/complaints/new" className="cf-btn-primary">
           <PlusCircle className="h-4 w-4" />
-          <span>Report Issue</span>
+          <span>Report an Issue</span>
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* KPI Summary Cards */}
+      <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
         <StatCard
-          title="Total Complaints"
+          title="Total"
           value={stats.total}
-          helper="All requests submitted by you"
+          helper="All requests submitted"
           icon={ClipboardList}
-          tone="indigo"
+          tone="orange"
         />
         <StatCard
-          title="Pending Review"
+          title="Pending"
           value={stats.pending}
-          helper="Submitted, acknowledged, or assigned"
+          helper="Awaiting or assigned"
           icon={Clock}
           tone="amber"
         />
         <StatCard
           title="In Progress"
           value={stats.in_progress}
-          helper="Currently being worked on"
+          helper="Active technician work"
           icon={Wrench}
-          tone="slate"
+          tone="blue"
         />
         <StatCard
           title="Resolved"
           value={stats.resolved}
-          helper="Completed and closed tickets"
+          helper="Completed &amp; closed"
           icon={CheckCircle2}
           tone="emerald"
         />
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      {/* Quick Category Launchpad */}
+      <section className="cf-card p-5">
+        <div className="flex items-center justify-between gap-2 mb-3.5">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Recent Activity</h2>
-            <p className="text-xs text-slate-500">Your latest maintenance tickets</p>
+            <h2 className="text-sm font-semibold text-cf-text">Quick Report by Category</h2>
+            <p className="text-xs text-cf-muted">Jump straight into reporting a specific problem</p>
           </div>
           <Link
-            to="/student/complaints"
-            className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
+            to="/student/complaints/new"
+            className="text-xs font-semibold text-orange-600 hover:text-orange-500 dark:text-orange-400"
           >
-            View all
+            All options →
           </Link>
         </div>
-
-        {recent.length === 0 ? (
-          <div className="p-6">
-            <EmptyState
-              icon={ClipboardList}
-              title="No maintenance complaints yet"
-              description="When you report an electrical, plumbing, Wi-Fi, or room issue, it will appear here with real-time status tracking."
-              action={
-                <Link
-                  to="/student/complaints/new"
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                >
-                  <PlusCircle className="h-4 w-4" />
-                  <span>Submit First Complaint</span>
-                </Link>
-              }
-            />
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-6 py-3">Ticket</th>
-                  <th className="px-6 py-3">Issue</th>
-                  <th className="px-6 py-3">Building</th>
-                  <th className="px-6 py-3">Priority</th>
-                  <th className="px-6 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {recent.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
-                    <td className="whitespace-nowrap px-6 py-3.5 font-mono text-xs text-slate-600">
-                      <Link
-                        to={`/student/complaints/${item.id}`}
-                        className="font-semibold text-indigo-600 hover:text-indigo-700"
-                      >
-                        {item.ticket_number}
-                      </Link>
-                    </td>
-                    <td className="px-6 py-3.5 font-medium text-slate-900">
-                      <Link
-                        to={`/student/complaints/${item.id}`}
-                        className="hover:text-indigo-600"
-                      >
-                        {item.title}
-                      </Link>
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-3.5 text-slate-600">
-                      {item.building_name}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-3.5">
-                      <PriorityBadge priority={item.priority} />
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-3.5">
-                      <StatusBadge status={item.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+          {COMPLAINT_CATEGORIES.map((category) => {
+            const meta = CATEGORY_META[category] || CATEGORY_META.Other;
+            const Icon = meta.icon;
+            return (
+              <Link
+                key={category}
+                to={`/student/complaints/new?category=${encodeURIComponent(category)}`}
+                className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-cf-border bg-cf-bg px-3 py-3 text-center hover:border-orange-500/40 hover:bg-orange-500/5 transition-all"
+              >
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cf-surface border border-cf-border text-cf-text group-hover:border-orange-500/30 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <span className="text-xs font-medium text-cf-text line-clamp-1">{category}</span>
+              </Link>
+            );
+          })}
+        </div>
       </section>
+
+      {/* Main Content Split: Recent Activity + Quick Actions */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section className="cf-card overflow-hidden lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-cf-border px-5 py-4">
+            <div>
+              <h2 className="text-base font-semibold text-cf-text">Recent Issue Activity</h2>
+              <p className="text-xs text-cf-muted">Your latest maintenance requests and updates</p>
+            </div>
+            <Link
+              to="/student/complaints"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-500 dark:text-orange-400"
+            >
+              <span>View all</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {recent.length === 0 ? (
+            <div className="p-6">
+              <EmptyState
+                icon={ClipboardList}
+                title="No maintenance complaints yet"
+                description="When you report an electrical, plumbing, Wi-Fi, or room issue, it will appear here with real-time status tracking."
+                action={
+                  <Link to="/student/complaints/new" className="cf-btn-primary">
+                    <PlusCircle className="h-4 w-4" />
+                    <span>Submit First Complaint</span>
+                  </Link>
+                }
+              />
+            </div>
+          ) : (
+            <ul className="divide-y divide-cf-border">
+              {recent.map((item) => {
+                const catMeta = CATEGORY_META[item.category] || CATEGORY_META.Other;
+                const CatIcon = catMeta.icon;
+                return (
+                  <li key={item.id}>
+                    <Link
+                      to={`/student/complaints/${item.id}`}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 hover:bg-cf-elevated/60 transition-colors"
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cf-elevated text-cf-muted">
+                          <CatIcon className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">
+                              {item.ticket_number}
+                            </span>
+                            <span className="text-xs text-cf-muted">• {item.building_name}</span>
+                          </div>
+                          <p className="mt-0.5 truncate text-sm font-semibold text-cf-text">
+                            {item.title}
+                          </p>
+                          <p className="mt-0.5 text-xs text-cf-muted">
+                            {item.category} • Updated {formatShortDate(item.updated_at)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0 pl-12 sm:pl-0">
+                        <PriorityBadge priority={item.priority} />
+                        <StatusBadge status={item.status} />
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        {/* Quick Actions */}
+        <aside className="space-y-4">
+          <section className="cf-card p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-cf-text">Quick Actions</h2>
+            <div className="space-y-2">
+              <Link
+                to="/student/complaints/new"
+                className="flex items-center justify-between rounded-xl border border-orange-500/20 bg-orange-500/10 px-3.5 py-3 text-sm font-semibold text-orange-700 dark:text-orange-300 hover:bg-orange-500/15 transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <PlusCircle className="h-4 w-4" />
+                  <span>New Maintenance Request</span>
+                </span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/student/complaints"
+                className="flex items-center justify-between rounded-xl border border-cf-border bg-cf-bg px-3.5 py-3 text-sm font-medium text-cf-text hover:bg-cf-elevated transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <ClipboardList className="h-4 w-4 text-cf-muted" />
+                  <span>Track All My Issues</span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-cf-muted" />
+              </Link>
+              <Link
+                to="/student/notifications"
+                className="flex items-center justify-between rounded-xl border border-cf-border bg-cf-bg px-3.5 py-3 text-sm font-medium text-cf-text hover:bg-cf-elevated transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Bell className="h-4 w-4 text-cf-muted" />
+                  <span>Notification Center</span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-cf-muted" />
+              </Link>
+              <Link
+                to="/student/profile"
+                className="flex items-center justify-between rounded-xl border border-cf-border bg-cf-bg px-3.5 py-3 text-sm font-medium text-cf-text hover:bg-cf-elevated transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <UserCircle className="h-4 w-4 text-cf-muted" />
+                  <span>Update Hostel &amp; Profile</span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-cf-muted" />
+              </Link>
+            </div>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

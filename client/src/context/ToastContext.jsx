@@ -31,9 +31,9 @@ export function ToastProvider({ children }) {
   );
 
   const iconMap = {
-    success: <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />,
-    error: <AlertCircle className="h-5 w-5 text-red-600 shrink-0" />,
-    info: <Info className="h-5 w-5 text-indigo-600 shrink-0" />,
+    success: <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />,
+    error: <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0" />,
+    info: <Info className="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0" />,
   };
 
   return (
@@ -41,24 +41,24 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-full max-w-sm pointer-events-none px-4 sm:px-0"
+        className="fixed bottom-20 lg:bottom-5 right-4 z-50 flex flex-col gap-2.5 w-[calc(100%-2rem)] max-w-sm pointer-events-none"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-lg"
+            className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-cf-border bg-cf-surface p-4 shadow-cf-md cf-page-enter"
           >
             {iconMap[toast.type] || iconMap.info}
             <div className="flex-1 min-w-0">
-              {toast.title && <p className="text-sm font-semibold text-slate-900">{toast.title}</p>}
-              {toast.message && <p className="text-sm text-slate-600 mt-0.5">{toast.message}</p>}
+              {toast.title && <p className="text-sm font-semibold text-cf-text">{toast.title}</p>}
+              {toast.message && <p className="text-sm text-cf-muted mt-0.5">{toast.message}</p>}
             </div>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="text-slate-400 hover:text-slate-600 rounded p-0.5"
+              className="text-cf-muted hover:text-cf-text rounded-lg p-1 hover:bg-cf-elevated transition-colors"
             >
               <X className="h-4 w-4" />
             </button>

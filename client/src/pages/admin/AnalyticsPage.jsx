@@ -1,25 +1,26 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  AlertCircle,
   AlertTriangle,
   BarChart3,
+  Building2,
   CheckCircle2,
   Clock,
-  RefreshCw,
+  TrendingUp,
 } from 'lucide-react';
+import { StatCard } from '../../components/ui/StatCard';
+import { DashboardSkeleton } from '../../components/ui/Skeleton';
+import { StatusBadge } from '../../components/ui/StatusBadge';
 import {
   getAnalyticsOverviewRequest,
   getCategoryAnalyticsRequest,
   getResolutionTimeRequest,
 } from '../../services/analyticsService';
-import { StatCard } from '../../components/ui/StatCard';
-import { DashboardSkeleton } from '../../components/ui/Skeleton';
 
 export function AnalyticsPage() {
   const [days, setDays] = useState(30);
   const [overview, setOverview] = useState(null);
   const [categories, setCategories] = useState([]);
-  const [resolutionTime, setResolutionTime] = useState(null);
+  const [resolutionData, setResolutionData] = useState({ byPriority: [], dailyTrend: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -27,16 +28,16 @@ export function AnalyticsPage() {
     setLoading(true);
     setError('');
     try {
-      const [ov, cats, resTime] = await Promise.all([
+      const [ov, cats, res] = await Promise.all([
         getAnalyticsOverviewRequest(days),
         getCategoryAnalyticsRequest(),
         getResolutionTimeRequest(days),
       ]);
       setOverview(ov);
-      setCategories(cats);
-      setResolutionTime(resTime);
+      setCategories(cats || []);
+      setResolutionData(res || { byPriority: [], dailyTrend: [] });
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load maintenance analytics.');
+      setError(err.response?.data?.message || 'Unable to load analytics metrics');
     } finally {
       setLoading(false);
     }
@@ -52,49 +53,36 @@ export function AnalyticsPage() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-200 bg-white p-8 text-center">
-        <AlertTriangle className="mx-auto h-8 w-8 text-red-500" />
-        <p className="mt-2 text-sm text-slate-700">{error}</p>
-        <button
-          type="button"
-          onClick={loadAnalytics}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white"
-        >
-          <RefreshCw className="h-4 w-4" />
-          <span>Retry</span>
+      <div className="cf-card p-6 border-red-500/30 bg-red-500/10 text-sm text-red-700 dark:text-red-300">
+        <p className="font-semibold">Analytics error</p>
+        <p className="mt-1">{error}</p>
+        <button type="button" onClick={loadAnalytics} className="cf-btn-secondary mt-3">
+          Retry
         </button>
       </div>
     );
   }
 
-  const summary = overview?.summary || {
-    total: 0,
-    openCount: 0,
-    resolvedCount: 0,
-    overdueCount: 0,
-    resolutionRate: 0,
-    avgResolutionHours: 0,
-  };
-
-  const maxCategoryTotal = Math.max(1, ...categories.map((c) => c.total));
+  const summary = overview?.summary || {};
+  const maxCategoryTotal = Math.max(1, ...categories.map((c) => c.total || 0));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="cf-page-enter space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Maintenance Analytics
+          <h1 className="text-2xl font-bold tracking-tight text-cf-text">
+            Operations Analytics
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            SLA resolution performance, category demand, and building hotspots.
+          <p className="mt-1 text-sm text-cf-muted">
+            Resolution velocity, category demand, building hotspots, and staff SLA output.
           </p>
         </div>
 
         <select
-          aria-label="Select analytics time window"
           value={days}
           onChange={(e) => setDays(Number(e.target.value))}
-          className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 focus:border-indigo-600 focus:outline-none"
+          className="cf-select w-full sm:w-44"
+          aria-label="Analytics time range"
         >
           <option value={7}>Last 7 days</option>
           <option value={30}>Last 30 days</option>
@@ -103,184 +91,182 @@ export function AnalyticsPage() {
         </select>
       </div>
 
+      {/* KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total Complaints"
-          value={summary.total}
-          helper={`${summary.recentPeriodTotal || 0} in last ${days} days`}
+          value={summary.total ?? 0}
+          helper={`${summary.recentPeriodTotal ?? 0} reported in last ${days}d`}
           icon={BarChart3}
-          tone="indigo"
+          tone="orange"
         />
         <StatCard
           title="Resolution Rate"
-          value={`${summary.resolutionRate}%`}
-          helper={`${summary.resolvedCount} resolved / closed`}
+          value={`${summary.resolutionRate ?? 0}%`}
+          helper={`${summary.resolvedCount ?? 0} resolved or closed`}
           icon={CheckCircle2}
           tone="emerald"
         />
         <StatCard
           title="Avg Resolution Time"
-          value={`${summary.avgResolutionHours}h`}
-          helper="Hours from submission to resolution"
+          value={`${summary.avgResolutionHours ?? 0}h`}
+          helper="Created to resolved average"
           icon={Clock}
-          tone="slate"
+          tone="blue"
         />
         <StatCard
-          title="Overdue Open Tickets"
-          value={summary.overdueCount}
-          helper={`${summary.openCount} currently open`}
-          icon={AlertCircle}
+          title="Overdue Open"
+          value={summary.overdueCount ?? 0}
+          helper={`${summary.openCount ?? 0} total open tickets`}
+          icon={AlertTriangle}
           tone="red"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Category Breakdown */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">Complaints by Category</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Volume, open backlog, and overdue count per maintenance domain
-          </p>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Category Demand */}
+        <section className="cf-card p-6 lg:col-span-7 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-cf-text">Category Breakdown</h2>
+              <p className="text-xs text-cf-muted">Total, open, and resolved volume per trade</p>
+            </div>
+            <TrendingUp className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+          </div>
 
           {categories.length === 0 ? (
-            <p className="mt-6 text-sm text-slate-500">No complaint data recorded yet.</p>
+            <p className="text-sm text-cf-muted py-4">No category data recorded yet.</p>
           ) : (
-            <div className="mt-5 space-y-4">
-              {categories.map((cat) => (
-                <div key={cat.category} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium text-slate-800">{cat.category}</span>
-                    <span className="text-xs text-slate-500">
-                      {cat.total} total • {cat.openCount} open • {cat.overdueCount} overdue
-                    </span>
+            <div className="space-y-4">
+              {categories.map((cat) => {
+                const pct = Math.round(((cat.total || 0) / maxCategoryTotal) * 100);
+                return (
+                  <div key={cat.category} className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-cf-text">{cat.category}</span>
+                      <span className="text-cf-muted">
+                        <strong className="text-cf-text">{cat.total}</strong> total ·{' '}
+                        {cat.openCount} open · {cat.resolvedCount} resolved
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-cf-elevated">
+                      <div
+                        className="h-full rounded-full bg-orange-600 transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-indigo-600"
-                      style={{ width: `${Math.round((cat.total / maxCategoryTotal) * 100)}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
 
-        {/* Resolution Time by Priority */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">Resolution Time by Priority</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Average, minimum, and maximum hours to resolve
-          </p>
-
-          {!resolutionTime?.byPriority || resolutionTime.byPriority.length === 0 ? (
-            <p className="mt-6 text-sm text-slate-500">
-              Resolution time metrics will populate once tickets are resolved.
-            </p>
-          ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="text-left text-xs font-medium uppercase text-slate-500">
-                  <tr>
-                    <th className="py-2.5 pr-4">Priority</th>
-                    <th className="py-2.5 pr-4">Resolved</th>
-                    <th className="py-2.5 pr-4">Avg (hrs)</th>
-                    <th className="py-2.5">Min / Max</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {resolutionTime.byPriority.map((row) => (
-                    <tr key={row.priority}>
-                      <td className="py-2.5 pr-4 font-medium text-slate-900">{row.priority}</td>
-                      <td className="py-2.5 pr-4 text-slate-600">{row.resolvedCount}</td>
-                      <td className="py-2.5 pr-4 font-semibold text-indigo-700">
-                        {row.avgHours}h
-                      </td>
-                      <td className="py-2.5 text-xs text-slate-500">
-                        {row.minHours}h – {row.maxHours}h
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {/* Status & Priority SLA */}
+        <section className="cf-card p-6 lg:col-span-5 space-y-5">
+          <div>
+            <h2 className="text-base font-semibold text-cf-text">Status Mix</h2>
+            <p className="text-xs text-cf-muted">Live pipeline distribution</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(overview?.statusBreakdown || []).map((row) => (
+                <div
+                  key={row.status}
+                  className="flex items-center gap-2 rounded-xl border border-cf-border bg-cf-elevated/40 px-3 py-1.5"
+                >
+                  <StatusBadge status={row.status} />
+                  <span className="text-xs font-bold text-cf-text">{row.count}</span>
+                </div>
+              ))}
             </div>
-          )}
+          </div>
+
+          <div className="border-t border-cf-border pt-4">
+            <h3 className="text-sm font-semibold text-cf-text">Resolution Speed by Priority</h3>
+            <div className="mt-3 space-y-2.5">
+              {resolutionData.byPriority?.length > 0 ? (
+                resolutionData.byPriority.map((row) => (
+                  <div
+                    key={row.priority}
+                    className="flex items-center justify-between rounded-xl border border-cf-border bg-cf-elevated/40 px-3.5 py-2.5 text-xs"
+                  >
+                    <div>
+                      <span className="font-semibold text-cf-text">{row.priority}</span>
+                      <span className="ml-2 text-cf-muted">
+                        ({row.resolvedCount} resolved)
+                      </span>
+                    </div>
+                    <span className="font-mono font-semibold text-orange-600 dark:text-orange-400">
+                      {row.avgHours}h avg
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-cf-muted">No resolved complaints in range yet.</p>
+              )}
+            </div>
+          </div>
         </section>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Top Buildings */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">Facility Hotspots</h2>
-          <p className="mt-0.5 text-xs text-slate-500">Complaints distribution across buildings</p>
-
-          <div className="mt-4 overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="text-left text-xs font-medium uppercase text-slate-500">
-                <tr>
-                  <th className="py-2.5 pr-4">Building</th>
-                  <th className="py-2.5 pr-4">Type</th>
-                  <th className="py-2.5 pr-4">Total</th>
-                  <th className="py-2.5">Open</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(overview?.topBuildings || []).map((b) => (
-                  <tr key={b.id}>
-                    <td className="py-2.5 pr-4 font-medium text-slate-900">
-                      {b.name} <span className="text-xs text-slate-400">({b.code})</span>
-                    </td>
-                    <td className="py-2.5 pr-4 capitalize text-slate-600">{b.type}</td>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-800">
-                      {b.totalComplaints}
-                    </td>
-                    <td className="py-2.5 text-amber-700 font-medium">{b.openComplaints}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <section className="cf-card p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+            <h2 className="text-base font-semibold text-cf-text">Building Hotspots</h2>
           </div>
+
+          {overview?.topBuildings?.length > 0 ? (
+            <div className="divide-y divide-cf-border">
+              {overview.topBuildings.map((b) => (
+                <div key={b.id} className="flex items-center justify-between py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-cf-text">
+                      {b.name} <span className="text-xs text-cf-muted">({b.code})</span>
+                    </p>
+                    <p className="text-xs capitalize text-cf-muted">{b.type}</p>
+                  </div>
+                  <div className="text-right text-xs shrink-0">
+                    <p className="font-semibold text-cf-text">{b.totalComplaints} total</p>
+                    <p className="text-amber-600 dark:text-amber-400">
+                      {b.openComplaints} open
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-cf-muted">No building complaints recorded yet.</p>
+          )}
         </section>
 
-        {/* Staff Resolution Performance */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">Staff Performance &amp; Load</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Active tasks, completed tickets, and average turnaround
-          </p>
+        {/* Staff Performance */}
+        <section className="cf-card p-6 space-y-4">
+          <h2 className="text-base font-semibold text-cf-text">Staff Resolution Output</h2>
 
-          {(overview?.staffPerformance || []).length === 0 ? (
-            <p className="mt-6 text-sm text-slate-500">No active maintenance staff found.</p>
-          ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="text-left text-xs font-medium uppercase text-slate-500">
-                  <tr>
-                    <th className="py-2.5 pr-4">Staff Member</th>
-                    <th className="py-2.5 pr-4">Active</th>
-                    <th className="py-2.5 pr-4">Resolved</th>
-                    <th className="py-2.5">Avg Time</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {overview.staffPerformance.map((st) => (
-                    <tr key={st.id}>
-                      <td className="py-2.5 pr-4">
-                        <p className="font-medium text-slate-900">{st.fullName}</p>
-                        {st.specialization && (
-                          <p className="text-xs text-slate-500">{st.specialization}</p>
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-4 text-amber-700 font-medium">{st.activeTasks}</td>
-                      <td className="py-2.5 pr-4 text-emerald-700 font-medium">
-                        {st.resolvedTasks}
-                      </td>
-                      <td className="py-2.5 text-slate-600">{st.avgResolutionHours}h</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {overview?.staffPerformance?.length > 0 ? (
+            <div className="divide-y divide-cf-border">
+              {overview.staffPerformance.map((st) => (
+                <div key={st.id} className="flex items-center justify-between py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-cf-text">{st.fullName}</p>
+                    <p className="text-xs text-cf-muted">
+                      {st.specialization || 'General maintenance'}
+                    </p>
+                  </div>
+                  <div className="text-right text-xs shrink-0">
+                    <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+                      {st.resolvedTasks} resolved
+                    </p>
+                    <p className="text-cf-muted">
+                      {st.activeTasks} active · {st.avgResolutionHours}h avg
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
+          ) : (
+            <p className="text-sm text-cf-muted">No staff assignment metrics yet.</p>
           )}
         </section>
       </div>

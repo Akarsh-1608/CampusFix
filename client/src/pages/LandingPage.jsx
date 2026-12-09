@@ -6,8 +6,16 @@ import {
   Clock,
   Building2,
   ArrowRight,
+  Zap,
+  Droplets,
+  Wifi,
+  Sparkles,
+  Armchair,
+  Hammer,
+  CheckCircle2,
 } from 'lucide-react';
 import { useAuth, getDashboardPathForRole } from '../hooks/useAuth';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 export function LandingPage() {
   const { isAuthenticated, user } = useAuth();
@@ -17,44 +25,54 @@ export function LandingPage() {
       icon: ClipboardCheck,
       title: 'Structured Issue Intake',
       description:
-        'Students report electrical, plumbing, Wi-Fi, furniture, and civil issues mapped directly to campus buildings and rooms.',
+        'Report electrical, plumbing, Wi-Fi, furniture, and civil problems mapped to exact campus buildings, floors, and rooms.',
     },
     {
       icon: Wrench,
-      title: 'Assigned Maintenance Dispatch',
+      title: 'Targeted Technician Dispatch',
       description:
-        'Administrators route tickets to specialized maintenance staff with priority levels, due dates, and clear work status tracking.',
+        'Route tickets directly to specialized maintenance staff with clear SLA priorities, assignment responses, and completion photos.',
     },
     {
       icon: Clock,
-      title: 'Transparent Lifecycle Tracking',
+      title: 'Real-Time Status Timeline',
       description:
-        'Every complaint tracks transitions from submission through resolution and closure with complete audit history.',
+        'Follow every complaint from submission through acknowledgment, active repair, resolution, and verification.',
     },
     {
       icon: ShieldCheck,
       title: 'Role-Based Campus Governance',
       description:
-        'Dedicated portals for students, technicians, and facility administrators backed by strict server-side authorization.',
+        'Dedicated portals for students, technicians, and facility administrators with immutable audit trails.',
     },
   ];
 
+  const categories = [
+    { label: 'Electrical', icon: Zap },
+    { label: 'Plumbing', icon: Droplets },
+    { label: 'Wi-Fi & Network', icon: Wifi },
+    { label: 'Cleaning', icon: Sparkles },
+    { label: 'Furniture', icon: Armchair },
+    { label: 'Civil Work', icon: Hammer },
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+    <div className="min-h-screen bg-cf-bg flex flex-col">
+      <header className="sticky top-0 z-30 border-b border-cf-border bg-cf-surface/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-600 text-white shadow-sm">
               <Wrench className="h-4 w-4" />
             </div>
-            <span className="text-lg font-bold tracking-tight text-slate-900">CampusFix</span>
+            <span className="text-lg font-bold tracking-tight text-cf-text">CampusFix</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             {isAuthenticated && user ? (
               <Link
                 to={getDashboardPathForRole(user.role)}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors"
+                className="cf-btn-primary px-4 py-2 text-xs sm:text-sm"
               >
                 <span>Open Dashboard</span>
                 <ArrowRight className="h-4 w-4" />
@@ -63,15 +81,15 @@ export function LandingPage() {
               <>
                 <Link
                   to="/login"
-                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                  className="rounded-xl px-3.5 py-2 text-sm font-medium text-cf-text hover:bg-cf-elevated transition-colors"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors"
+                  className="cf-btn-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm"
                 >
-                  Student Registration
+                  Get Started
                 </Link>
               </>
             )}
@@ -80,61 +98,101 @@ export function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-                <Building2 className="h-3.5 w-3.5" />
-                <span>University Facilities & Maintenance Operations</span>
-              </div>
-              <h1 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-                Centralized campus maintenance and issue resolution.
-              </h1>
-              <p className="mt-4 text-base text-slate-600 sm:text-lg leading-relaxed">
-                CampusFix connects students, maintenance teams, and facility administrators in one
-                operational workspace for hostels, academic blocks, classrooms, and laboratories.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link
-                  to={isAuthenticated && user ? getDashboardPathForRole(user.role) : '/login'}
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
-                >
-                  <span>{isAuthenticated ? 'Go to Workspace' : 'Sign in to Portal'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                {!isAuthenticated && (
+        {/* Hero */}
+        <section className="border-b border-cf-border bg-cf-surface">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-600 dark:text-orange-400">
+                  <Building2 className="h-3.5 w-3.5" />
+                  <span>Campus Facilities &amp; Maintenance Operations</span>
+                </div>
+                <h1 className="mt-5 text-3xl font-bold tracking-tight text-cf-text sm:text-5xl leading-[1.12]">
+                  Report campus issues in seconds. Track every fix live.
+                </h1>
+                <p className="mt-4 text-base text-cf-muted sm:text-lg leading-relaxed max-w-2xl">
+                  CampusFix unifies hostel residents, academic departments, maintenance technicians,
+                  and facility administrators in one fast, accountable issue-resolution platform.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   <Link
-                    to="/register"
-                    className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    to={isAuthenticated && user ? getDashboardPathForRole(user.role) : '/login'}
+                    className="cf-btn-primary px-5 py-3 text-sm"
                   >
-                    Create Student Account
+                    <span>{isAuthenticated ? 'Go to Workspace' : 'Sign in to Portal'}</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
-                )}
+                  {!isAuthenticated && (
+                    <Link to="/register" className="cf-btn-secondary px-5 py-3 text-sm">
+                      Create Student Account
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              {/* Clean Operational Preview Card */}
+              <div className="lg:col-span-5">
+                <div className="cf-card p-5 shadow-cf-md space-y-4">
+                  <div className="flex items-center justify-between border-b border-cf-border pb-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-cf-muted">
+                      Supported Maintenance Domains
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>Live Tracking</span>
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
+                    {categories.map((cat) => {
+                      const Icon = cat.icon;
+                      return (
+                        <div
+                          key={cat.label}
+                          className="flex items-center gap-2.5 rounded-xl border border-cf-border bg-cf-bg px-3 py-2.5"
+                        >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <span className="text-xs font-semibold text-cf-text truncate">
+                            {cat.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="rounded-xl bg-cf-elevated px-3.5 py-2.5 text-xs text-cf-muted flex items-center justify-between">
+                    <span>Workflow</span>
+                    <span className="font-medium text-cf-text">
+                      Submit → Assign → Fix → Verify
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
+        {/* Capabilities */}
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h2 className="text-lg font-semibold text-slate-900">Operational Capabilities</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Built for accountable service delivery across every campus building.
+            <h2 className="text-xl font-bold tracking-tight text-cf-text">
+              Built for real campus operations
+            </h2>
+            <p className="mt-1 text-sm text-cf-muted">
+              Fast intake for students, clear dispatch for technicians, and SLA visibility for
+              administrators.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {capabilities.map((item) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.title}
-                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <div key={item.title} className="cf-card-interactive p-6">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-base font-semibold text-slate-900">{item.title}</h3>
-                  <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                  <h3 className="mt-4 text-base font-semibold text-cf-text">{item.title}</h3>
+                  <p className="mt-1.5 text-sm text-cf-muted leading-relaxed">
                     {item.description}
                   </p>
                 </div>
@@ -144,9 +202,9 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-2 px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8">
-          <span>CampusFix Facility Management Platform</span>
+      <footer className="border-t border-cf-border bg-cf-surface">
+        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-2 px-4 py-6 text-xs text-cf-muted sm:px-6 lg:px-8">
+          <span className="font-medium text-cf-text">CampusFix Facility Management Platform</span>
           <span>Student, Maintenance Staff &amp; Administration Portal</span>
         </div>
       </footer>

@@ -17,17 +17,17 @@ export class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-          <div className="max-w-md w-full rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+        <div className="min-h-screen bg-cf-bg flex items-center justify-center p-4">
+          <div className="max-w-md w-full cf-card p-8 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
               <AlertTriangle className="h-6 w-6" />
             </div>
-            <h1 className="mt-4 text-lg font-semibold text-slate-900">Something went wrong</h1>
-            <p className="mt-1.5 text-sm text-slate-600">{this.state.errorMessage}</p>
+            <h1 className="mt-4 text-lg font-semibold text-cf-text">Something went wrong</h1>
+            <p className="mt-1.5 text-sm text-cf-muted">{this.state.errorMessage}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="mt-6 cf-btn-primary"
             >
               <RefreshCw className="h-4 w-4" />
               <span>Reload Page</span>

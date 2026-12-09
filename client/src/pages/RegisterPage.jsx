@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, UserPlus } from 'lucide-react';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { getDashboardPathForRole, useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -101,14 +101,14 @@ export function RegisterPage() {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
           >
             {errorMessage}
           </div>
         )}
 
         <div>
-          <label htmlFor="fullName" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="fullName" className="block text-sm font-medium text-cf-text">
             Full Name <span className="text-red-500">*</span>
           </label>
           <input
@@ -119,15 +119,15 @@ export function RegisterPage() {
             value={formData.fullName}
             onChange={handleChange}
             placeholder="Aarav Patel"
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+            className="mt-1.5 cf-input"
           />
           {fieldErrors.fullName && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.fullName}</p>
+            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.fullName}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="email" className="block text-sm font-medium text-cf-text">
             Campus Email <span className="text-red-500">*</span>
           </label>
           <input
@@ -138,14 +138,16 @@ export function RegisterPage() {
             value={formData.email}
             onChange={handleChange}
             placeholder="aarav.patel@campusfix.edu"
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+            className="mt-1.5 cf-input"
           />
-          {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
+          {fieldErrors.email && (
+            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.email}</p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="studentId" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="studentId" className="block text-sm font-medium text-cf-text">
               Student ID
             </label>
             <input
@@ -155,11 +157,11 @@ export function RegisterPage() {
               value={formData.studentId}
               onChange={handleChange}
               placeholder="CS2024001"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="mt-1.5 cf-input"
             />
           </div>
           <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="phone" className="block text-sm font-medium text-cf-text">
               Phone Number
             </label>
             <input
@@ -169,14 +171,14 @@ export function RegisterPage() {
               value={formData.phone}
               onChange={handleChange}
               placeholder="+91 98100 00000"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="mt-1.5 cf-input"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="department" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="department" className="block text-sm font-medium text-cf-text">
               Department
             </label>
             <input
@@ -186,11 +188,11 @@ export function RegisterPage() {
               value={formData.department}
               onChange={handleChange}
               placeholder="Computer Science"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="mt-1.5 cf-input"
             />
           </div>
           <div>
-            <label htmlFor="hostel" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="hostel" className="block text-sm font-medium text-cf-text">
               Hostel
             </label>
             <input
@@ -200,16 +202,16 @@ export function RegisterPage() {
               value={formData.hostel}
               onChange={handleChange}
               placeholder="Aryabhatta Hostel"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="mt-1.5 cf-input"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="password" className="block text-sm font-medium text-cf-text">
             Password <span className="text-red-500">*</span>
           </label>
-          <div className="relative mt-1">
+          <div className="relative mt-1.5">
             <input
               id="password"
               name="password"
@@ -218,24 +220,24 @@ export function RegisterPage() {
               value={formData.password}
               onChange={handleChange}
               placeholder="Min 8 chars, upper, lower, number"
-              className="block w-full rounded-lg border border-slate-300 px-3.5 py-2 pr-10 text-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="cf-input pr-10"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-cf-muted hover:text-cf-text"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {fieldErrors.password && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
+            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.password}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-cf-text">
             Confirm Password <span className="text-red-500">*</span>
           </label>
           <input
@@ -246,26 +248,31 @@ export function RegisterPage() {
             value={formData.confirmPassword}
             onChange={handleChange}
             placeholder="Re-enter password"
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+            className="mt-1.5 cf-input"
           />
           {fieldErrors.confirmPassword && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.confirmPassword}</p>
+            <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+              {fieldErrors.confirmPassword}
+            </p>
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
-        >
-          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+        <button type="submit" disabled={isSubmitting} className="cf-btn-primary w-full py-2.5">
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <UserPlus className="h-4 w-4" />
+          )}
           <span>{isSubmitting ? 'Creating account...' : 'Create Account'}</span>
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-cf-muted">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700">
+        <Link
+          to="/login"
+          className="font-semibold text-orange-600 hover:text-orange-500 dark:text-orange-400"
+        >
           Sign in
         </Link>
       </p>

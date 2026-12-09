@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -25,7 +26,8 @@ import { NotificationsPage } from './pages/NotificationsPage';
 export function App() {
   return (
     <ErrorBoundary>
-      <ToastProvider>
+      <ThemeProvider>
+        <ToastProvider>
       <AuthProvider>
         <SocketProvider>
           <BrowserRouter>
@@ -80,7 +82,8 @@ export function App() {
           </BrowserRouter>
         </SocketProvider>
       </AuthProvider>
-      </ToastProvider>
+        </ToastProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }
