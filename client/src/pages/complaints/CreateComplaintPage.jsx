@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowLeft,
+  ArrowRight,
   Building2,
   Check,
   ImagePlus,
@@ -34,7 +34,6 @@ const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 export function CreateComplaintPage() {
   const { user } = useAuth();
   const { addToast } = useToast();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const initialCategoryParam = searchParams.get('category');
@@ -42,42 +41,37 @@ export function CreateComplaintPage() {
     ? initialCategoryParam
     : '';
 
-  const [buildings, setBuildings] = useState([]);
-  const [buildingsLoading, setBuildingsLoading] = useState(true);
-  const [buildingsError, setBuildingsError] = useState('');
+  const buildInitialForm = useCallback(
+    () => ({
+      title: '',
+      description: '',
+      category: initialCategory,
+      buildingName: '',
+      hostelOrDepartment: user?.hostel || user?.department || '',
+      floor: '',
+      roomNumber: '',
+      priority: 'Medium',
+    }),
+    [initialCategory, user?.department, user?.hostel]
+  );
 
-  const [form, setForm] = useState({
-    title: '',
-    description: '',
-    category: initialCategory,
-    buildingId: '',
-    hostelOrDepartment: user?.hostel || user?.department || '',
-    floor: '',
-    roomNumber: '',
-    priority: 'Medium',
-  });
+  const [buildings, setBuildings] = useState([]);
+  const [form, setForm] = useState(buildInitialForm);
   const [attachments, setAttachments] = useState([]);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [successPopup, setSuccessPopup] = useState(null);
 
   useEffect(() => {
     let active = true;
     async function loadBuildings() {
-      setBuildingsLoading(true);
-      setBuildingsError('');
       try {
         const list = await listBuildingsRequest();
-        if (active) {
+        if (active && Array.isArray(list)) {
           setBuildings(list);
         }
-      } catch (err) {
-        if (active) {
-          setBuildingsError(err.response?.data?.message || 'Unable to load campus buildings');
-        }
-      } finally {
-        if (active) {
-          setBuildingsLoading(false);
-        }
+      } catch {
+        // Optional lookup for linking known building records; manual input stays enabled.
       }
     }
     loadBuildings();
@@ -85,6 +79,17 @@ export function CreateComplaintPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!successPopup) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSuccessPopup(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [successPopup]);
 
   // Clean up any created object URLs on unmount
   useEffect(() => {
@@ -175,8 +180,8 @@ export function CreateComplaintPage() {
     if (!form.category) {
       next.category = 'Please choose an issue category.';
     }
-    if (!form.buildingId) {
-      next.buildingId = 'Please select the campus building or hostel.';
+    if (form.buildingName.trim().length < 2) {
+      next.buildingName = 'Please enter the campus building or hostel name.';
     }
     if (form.hostelOrDepartment.trim().length < 2) {
       next.hostelOrDepartment = 'Please enter your hostel wing, block, or department.';
@@ -190,6 +195,8 @@ export function CreateComplaintPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submitting || successPopup) return;
+
     if (!validate()) {
       addToast({
         type: 'error',
@@ -201,11 +208,18 @@ export function CreateComplaintPage() {
 
     setSubmitting(true);
     try {
+      const trimmedBuildingName = form.buildingName.trim();
+      const normalized = trimmedBuildingName.toLowerCase();
+      const matchedBuilding = buildings.find(
+        (b) => b.name?.toLowerCase() === normalized || b.code?.toLowerCase() === normalized
+      );
+
       const payload = {
         title: form.title.trim(),
         description: form.description.trim(),
         category: form.category,
-        buildingId: form.buildingId,
+        buildingName: matchedBuilding?.name || trimmedBuildingName,
+        ...(matchedBuilding ? { buildingId: matchedBuilding.id } : {}),
         hostelOrDepartment: form.hostelOrDepartment.trim(),
         floor: form.floor.trim() || undefined,
         roomNumber: form.roomNumber.trim() || undefined,
@@ -214,6 +228,7 @@ export function CreateComplaintPage() {
 
       const complaint = await createComplaintRequest(payload);
 
+      let uploadWarning = '';
       if (attachments.length > 0) {
         try {
           await uploadAttachmentsRequest(
@@ -222,24 +237,25 @@ export function CreateComplaintPage() {
             'issue'
           );
         } catch (uploadErr) {
-          addToast({
-            type: 'info',
-            title: 'Issue submitted, image upload incomplete',
-            message:
-              uploadErr.response?.data?.message ||
-              'Your complaint was saved. You can upload photos on the details page.',
-          });
-          navigate(`/student/complaints/${complaint.id}`);
-          return;
+          uploadWarning =
+            uploadErr.response?.data?.message ||
+            'Your complaint was saved, though some images could not be uploaded. You can attach them from the ticket details page.';
         }
       }
 
-      addToast({
-        type: 'success',
-        title: 'Complaint submitted',
-        message: `Ticket ${complaint.ticketNumber || ''} has been logged with campus maintenance.`,
+      attachments.forEach((item) => {
+        if (item.previewUrl) {
+          URL.revokeObjectURL(item.previewUrl);
+        }
       });
-      navigate(`/student/complaints/${complaint.id}`);
+      setAttachments([]);
+      setErrors({});
+      setForm(buildInitialForm());
+      setSuccessPopup({
+        id: complaint.id,
+        ticketNumber: complaint.ticketNumber,
+        uploadWarning,
+      });
     } catch (err) {
       addToast({
         type: 'error',
@@ -254,7 +270,6 @@ export function CreateComplaintPage() {
     }
   };
 
-  const selectedBuilding = buildings.find((b) => String(b.id) === String(form.buildingId));
   const SelectedCategoryMeta = form.category ? CATEGORY_META[form.category] : null;
   const SelectedCategoryIcon = SelectedCategoryMeta?.icon || Sparkles;
   const selectedPriorityMeta = PRIORITY_META[form.priority] || PRIORITY_META.Medium;
@@ -278,16 +293,6 @@ export function CreateComplaintPage() {
           </p>
         </div>
       </div>
-
-      {buildingsError && (
-        <div className="flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <div>
-            <p className="font-semibold">Unable to load buildings</p>
-            <p className="mt-0.5 text-xs opacity-90">{buildingsError}</p>
-          </div>
-        </div>
-      )}
 
       <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
@@ -452,31 +457,24 @@ export function CreateComplaintPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="buildingId" className="block text-sm font-medium text-cf-text">
+                <label htmlFor="buildingName" className="block text-sm font-medium text-cf-text">
                   Building / Facility <span className="text-red-500">*</span>
                 </label>
                 <div className="relative mt-1.5">
                   <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cf-muted" />
-                  <select
-                    id="buildingId"
-                    value={form.buildingId}
-                    onChange={handleFieldChange('buildingId')}
-                    disabled={buildingsLoading}
-                    className="cf-select w-full pl-9 pr-3 py-2.5"
-                  >
-                    <option value="">
-                      {buildingsLoading ? 'Loading campus buildings...' : 'Select a building'}
-                    </option>
-                    {buildings.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name} ({b.code}) — {b.type}
-                      </option>
-                    ))}
-                  </select>
+                  <input
+                    id="buildingName"
+                    type="text"
+                    maxLength={120}
+                    value={form.buildingName}
+                    onChange={handleFieldChange('buildingName')}
+                    placeholder="e.g., Aryabhatta Hostel, Main Academic Block"
+                    className="cf-input pl-9"
+                  />
                 </div>
-                {errors.buildingId && (
+                {errors.buildingName && (
                   <p className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
-                    {errors.buildingId}
+                    {errors.buildingName}
                   </p>
                 )}
               </div>
@@ -645,8 +643,8 @@ export function CreateComplaintPage() {
 
               <div className="flex items-start justify-between gap-3">
                 <span className="text-xs text-cf-muted shrink-0">Location</span>
-                <span className="text-right text-xs font-medium text-cf-text">
-                  {selectedBuilding ? `${selectedBuilding.name} (${selectedBuilding.code})` : '—'}
+                <span className="text-right text-xs font-medium text-cf-text break-words">
+                  {form.buildingName.trim() || '—'}
                   {form.hostelOrDepartment ? `, ${form.hostelOrDepartment}` : ''}
                   {form.roomNumber ? ` · Room ${form.roomNumber}` : ''}
                 </span>
@@ -661,7 +659,11 @@ export function CreateComplaintPage() {
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <button type="submit" disabled={submitting} className="cf-btn-primary w-full py-3">
+              <button
+                type="submit"
+                disabled={submitting || Boolean(successPopup)}
+                className="cf-btn-primary w-full py-3"
+              >
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -681,6 +683,82 @@ export function CreateComplaintPage() {
           </div>
         </aside>
       </form>
+
+      {successPopup && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="complaint-success-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            className="cf-backdrop-enter fixed inset-0 bg-black/55 backdrop-blur-sm"
+            onClick={() => setSuccessPopup(null)}
+            aria-hidden="true"
+          />
+
+          <div className="cf-card cf-modal-enter relative z-10 w-full max-w-md p-6 sm:p-8 text-center">
+            <div className="cf-check-circle mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-8 ring-emerald-500/10">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.75}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-8 w-8"
+                aria-hidden="true"
+              >
+                <path d="M5 13l4 4L19 7" className="cf-check-mark" />
+              </svg>
+            </div>
+
+            {successPopup.ticketNumber && (
+              <div className="mt-4 inline-flex items-center rounded-full border border-cf-border bg-cf-elevated px-3 py-1 font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">
+                {successPopup.ticketNumber}
+              </div>
+            )}
+
+            <h2
+              id="complaint-success-title"
+              className="mt-4 text-xl font-bold tracking-tight text-cf-text"
+            >
+              Complaint Submitted Successfully!
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-cf-muted">
+              Your complaint has been registered. You can track its progress from your dashboard.
+            </p>
+
+            {successPopup.uploadWarning && (
+              <p className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+                {successPopup.uploadWarning}
+              </p>
+            )}
+
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-center">
+              <Link
+                to={
+                  successPopup.id
+                    ? `/student/complaints/${successPopup.id}`
+                    : '/student/dashboard'
+                }
+                className="cf-btn-secondary w-full sm:w-auto"
+              >
+                <span>View Details</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSuccessPopup(null)}
+                className="cf-btn-primary w-full sm:w-auto min-w-[140px]"
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

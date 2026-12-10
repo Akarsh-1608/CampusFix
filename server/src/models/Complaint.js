@@ -162,8 +162,14 @@ const complaintSchema = new mongoose.Schema(
     buildingId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Building',
-      required: true,
+      default: null,
       index: true,
+    },
+    buildingName: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: null,
     },
     hostelOrDepartment: {
       type: String,

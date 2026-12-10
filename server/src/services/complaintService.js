@@ -6,7 +6,7 @@ import {
   ROLES,
   VALID_STATUS_TRANSITIONS,
 } from '../utils/constants.js';
-import { findBuildingById } from '../repositories/buildingRepository.js';
+import { findBuildingById, listBuildings } from '../repositories/buildingRepository.js';
 import { findUserById } from '../repositories/userRepository.js';
 import { createAuditLog } from '../repositories/auditLogRepository.js';
 import {
@@ -84,9 +84,29 @@ function getAllowedNextStatuses(user, complaint) {
 }
 
 export async function createNewComplaint(user, payload, meta = {}) {
-  const building = await findBuildingById(payload.buildingId);
-  if (!building || !building.isActive) {
-    throw new ApiError(400, 'Selected building is invalid or inactive', 'INVALID_BUILDING');
+  let resolvedBuildingId = null;
+  let resolvedBuildingName = payload.buildingName ? payload.buildingName.trim() : null;
+
+  if (payload.buildingId) {
+    const building = await findBuildingById(payload.buildingId);
+    if (!building || !building.isActive) {
+      throw new ApiError(400, 'Selected building is invalid or inactive', 'INVALID_BUILDING');
+    }
+    resolvedBuildingId = building.id;
+    resolvedBuildingName = building.name;
+  } else if (resolvedBuildingName) {
+    const normalized = resolvedBuildingName.toLowerCase();
+    const candidates = await listBuildings({ search: resolvedBuildingName });
+    const exactMatch = candidates.find(
+      (item) =>
+        item.name?.toLowerCase() === normalized || item.code?.toLowerCase() === normalized
+    );
+    if (exactMatch) {
+      resolvedBuildingId = exactMatch.id;
+      resolvedBuildingName = exactMatch.name;
+    }
+  } else {
+    throw new ApiError(400, 'Please enter a campus building name', 'INVALID_BUILDING');
   }
 
   const ticketNumber = await generateTicketNumber();
@@ -98,7 +118,8 @@ export async function createNewComplaint(user, payload, meta = {}) {
     description: payload.description,
     category: payload.category,
     priority: payload.priority,
-    buildingId: payload.buildingId,
+    buildingId: resolvedBuildingId,
+    buildingName: resolvedBuildingName,
     hostelOrDepartment: payload.hostelOrDepartment,
     floor: payload.floor,
     roomNumber: payload.roomNumber,
@@ -187,6 +208,7 @@ export async function updateComplaint(user, complaintId, updates, meta = {}) {
       'description',
       'category',
       'buildingId',
+      'buildingName',
       'hostelOrDepartment',
       'floor',
       'roomNumber',
@@ -205,6 +227,7 @@ export async function updateComplaint(user, complaintId, updates, meta = {}) {
     if (!building || !building.isActive) {
       throw new ApiError(400, 'Selected building is invalid or inactive', 'INVALID_BUILDING');
     }
+    sanitizedUpdates.buildingName = building.name;
   }
 
   const updated = await updateComplaintColumns(complaintId, sanitizedUpdates);

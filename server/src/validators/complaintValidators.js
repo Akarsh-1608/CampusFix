@@ -12,22 +12,35 @@ export const complaintIdParamSchema = z.object({
   id: z.string().regex(OBJECT_ID_REGEX, 'Invalid complaint ID format'),
 });
 
-export const createComplaintSchema = z.object({
-  title: z.string().trim().min(5, 'Title must be at least 5 characters').max(200),
-  description: z.string().trim().min(10, 'Description must be at least 10 characters').max(4000),
-  category: z.enum(COMPLAINT_CATEGORIES),
-  buildingId: z.string().regex(OBJECT_ID_REGEX, 'Please select a valid building'),
-  hostelOrDepartment: z.string().trim().max(120).optional().nullable(),
-  floor: z.string().trim().max(30).optional().nullable(),
-  roomNumber: z.string().trim().max(30).optional().nullable(),
-  priority: z.enum(COMPLAINT_PRIORITIES).default('Medium'),
-});
+export const createComplaintSchema = z
+  .object({
+    title: z.string().trim().min(5, 'Title must be at least 5 characters').max(200),
+    description: z.string().trim().min(10, 'Description must be at least 10 characters').max(4000),
+    category: z.enum(COMPLAINT_CATEGORIES),
+    buildingId: z.string().regex(OBJECT_ID_REGEX, 'Please select a valid building').optional().nullable(),
+    buildingName: z
+      .string()
+      .trim()
+      .min(2, 'Building name must be at least 2 characters')
+      .max(120)
+      .optional()
+      .nullable(),
+    hostelOrDepartment: z.string().trim().max(120).optional().nullable(),
+    floor: z.string().trim().max(30).optional().nullable(),
+    roomNumber: z.string().trim().max(30).optional().nullable(),
+    priority: z.enum(COMPLAINT_PRIORITIES).default('Medium'),
+  })
+  .refine((data) => Boolean(data.buildingId || data.buildingName), {
+    message: 'Please enter a building name',
+    path: ['buildingName'],
+  });
 
 export const updateComplaintSchema = z.object({
   title: z.string().trim().min(5).max(200).optional(),
   description: z.string().trim().min(10).max(4000).optional(),
   category: z.enum(COMPLAINT_CATEGORIES).optional(),
-  buildingId: z.string().regex(OBJECT_ID_REGEX).optional(),
+  buildingId: z.string().regex(OBJECT_ID_REGEX).optional().nullable(),
+  buildingName: z.string().trim().min(2).max(120).optional().nullable(),
   hostelOrDepartment: z.string().trim().max(120).optional().nullable(),
   floor: z.string().trim().max(30).optional().nullable(),
   roomNumber: z.string().trim().max(30).optional().nullable(),

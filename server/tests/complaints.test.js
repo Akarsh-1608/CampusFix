@@ -107,9 +107,9 @@ vi.mock('../src/repositories/complaintRepository.js', () => {
         category: data.category,
         priority: data.priority,
         status: 'Submitted',
-        buildingId: data.buildingId,
-        buildingName: building?.name || 'Building',
-        buildingCode: building?.code || 'BLD',
+        buildingId: data.buildingId || null,
+        buildingName: building?.name || data.buildingName || 'Building',
+        buildingCode: building?.code || null,
         hostelOrDepartment: data.hostelOrDepartment || null,
         floor: data.floor || null,
         roomNumber: data.roomNumber || null,
@@ -382,5 +382,24 @@ describe('Complaints, Ownership, Assignment & Status Transitions (MongoDB/Mongoo
       .send({ name: 'Academic Block D', code: 'ACAD-D', type: 'academic', floors: 4 });
     expect(allowed.status).toBe(201);
     expect(allowed.body.data.code).toBe('ACAD-D');
+  });
+
+  it('accepts manually entered buildingName when creating a complaint', async () => {
+    const studentToken = tokenFor(state.users[0]);
+
+    const res = await request(app)
+      .post('/api/complaints')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({
+        title: 'Broken window latch in seminar hall',
+        description: 'Window latch cannot close properly during rain.',
+        category: 'Civil maintenance',
+        buildingName: 'Centenary Lecture Complex',
+        hostelOrDepartment: 'Mathematics Department',
+        priority: 'Medium',
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.buildingName).toBe('Centenary Lecture Complex');
   });
 });

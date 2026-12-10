@@ -1194,7 +1194,8 @@ export function ComplaintDetailsPage() {
                   Location
                 </dt>
                 <dd className="text-right font-medium text-cf-text">
-                  {complaint.buildingName || 'Campus'} ({complaint.buildingCode || '—'})
+                  {complaint.buildingName || 'Campus'}
+                  {complaint.buildingCode ? ` (${complaint.buildingCode})` : ''}
                   {complaint.hostelOrDepartment && (
                     <div className="text-cf-muted font-normal">{complaint.hostelOrDepartment}</div>
                   )}
