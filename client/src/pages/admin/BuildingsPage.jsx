@@ -271,7 +271,7 @@ export function BuildingsPage() {
             onClick={() => setModalOpen(false)}
             aria-hidden="true"
           />
-          <div className="cf-card relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+          <div className="cf-card cf-modal-enter relative z-10 w-full max-w-lg max-h-[90dvh] overflow-y-auto p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-cf-border pb-4">
               <h2 className="text-lg font-semibold text-cf-text">
                 {editingId ? 'Edit Building' : 'Add Campus Building'}

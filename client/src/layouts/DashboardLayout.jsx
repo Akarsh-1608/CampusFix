@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -80,6 +80,17 @@ export function DashboardLayout() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
+
   const navItems = ROLE_NAVIGATION[user?.role] || ROLE_NAVIGATION.student;
   const bottomItems = MOBILE_BOTTOM_NAV[user?.role] || MOBILE_BOTTOM_NAV.student;
 
@@ -150,7 +161,7 @@ export function DashboardLayout() {
       </nav>
 
       <div className="border-t border-cf-border p-4 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium text-cf-muted">Appearance</span>
           <ThemeToggle variant="segmented" />
         </div>
@@ -198,12 +209,12 @@ export function DashboardLayout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-cf-border bg-cf-surface/95 backdrop-blur px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 sm:gap-3 border-b border-cf-border bg-cf-surface/95 backdrop-blur px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden rounded-xl border border-cf-border bg-cf-surface p-2 text-cf-text hover:bg-cf-elevated"
+              className="lg:hidden rounded-xl border border-cf-border bg-cf-surface p-2 text-cf-text hover:bg-cf-elevated shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="h-5 w-5" />
@@ -221,7 +232,7 @@ export function DashboardLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <span
               className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-cf-border bg-cf-elevated px-2.5 py-1 text-xs font-medium text-cf-muted"
               title={isConnected ? 'Real-time updates connected' : 'Connecting real-time updates...'}
@@ -265,7 +276,7 @@ export function DashboardLayout() {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-5 pb-24 sm:px-6 sm:py-6 lg:px-8 lg:pb-8 max-w-7xl w-full mx-auto cf-page-enter">
+        <main className="flex-1 min-w-0 px-3.5 py-5 pb-24 sm:px-6 sm:py-6 lg:px-8 lg:pb-8 max-w-7xl w-full mx-auto cf-page-enter">
           <Outlet />
         </main>
       </div>
@@ -273,7 +284,7 @@ export function DashboardLayout() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed bottom-0 inset-x-0 z-30 border-t border-cf-border bg-cf-surface/95 backdrop-blur lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 border-t border-cf-border bg-cf-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="grid grid-cols-4 h-16 px-2">
           {bottomItems.map((item) => {

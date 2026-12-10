@@ -219,8 +219,11 @@ export function AnalyticsPage() {
           {overview?.topBuildings?.length > 0 ? (
             <div className="divide-y divide-cf-border">
               {overview.topBuildings.map((b) => (
-                <div key={b.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <div className="min-w-0">
+                <div
+                  key={b.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                >
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-cf-text">
                       {b.name} <span className="text-xs text-cf-muted">({b.code})</span>
                     </p>
@@ -247,10 +250,13 @@ export function AnalyticsPage() {
           {overview?.staffPerformance?.length > 0 ? (
             <div className="divide-y divide-cf-border">
               {overview.staffPerformance.map((st) => (
-                <div key={st.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <div className="min-w-0">
+                <div
+                  key={st.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                >
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-cf-text">{st.fullName}</p>
-                    <p className="text-xs text-cf-muted">
+                    <p className="text-xs text-cf-muted truncate">
                       {st.specialization || 'General maintenance'}
                     </p>
                   </div>

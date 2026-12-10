@@ -84,27 +84,27 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cf-text">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-cf-text">
             Campus Operations Overview
           </h1>
           <p className="mt-1 text-sm text-cf-muted">
             Real-time maintenance metrics, facility coverage, and incoming reports.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link to="/admin/analytics" className="cf-btn-secondary">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Link to="/admin/analytics" className="cf-btn-secondary flex-1 sm:flex-initial">
             <BarChart3 className="h-4 w-4" />
             <span>Analytics</span>
           </Link>
-          <Link to="/admin/complaints" className="cf-btn-primary">
+          <Link to="/admin/complaints" className="cf-btn-primary flex-1 sm:flex-initial">
             <ClipboardList className="h-4 w-4" />
             <span>Manage Tickets</span>
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
         <StatCard
           title="Total Complaints"
           value={stats.total}
@@ -152,8 +152,8 @@ export function AdminDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className="cf-card overflow-hidden lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-cf-border px-5 py-4">
+        <section className="cf-card overflow-hidden lg:col-span-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cf-border px-4 sm:px-5 py-4">
             <div>
               <h2 className="text-base font-semibold text-cf-text">Recent Reports</h2>
               <p className="text-xs text-cf-muted">Latest issues submitted across campus</p>
@@ -190,12 +190,14 @@ export function AdminDashboardPage() {
                         <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cf-elevated text-cf-muted">
                           <CatIcon className="h-4 w-4" />
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <span className="font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">
                               {item.ticket_number}
                             </span>
-                            <span className="text-xs text-cf-muted">• {item.building_name}</span>
+                            <span className="text-xs text-cf-muted truncate">
+                              • {item.building_name}
+                            </span>
                           </div>
                           <p className="mt-0.5 truncate text-sm font-semibold text-cf-text">
                             {item.title}
@@ -205,7 +207,7 @@ export function AdminDashboardPage() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0 pl-12 sm:pl-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0 pl-0 min-[360px]:pl-12 sm:pl-0">
                         <PriorityBadge priority={item.priority} />
                         <StatusBadge status={item.status} />
                       </div>

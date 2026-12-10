@@ -77,23 +77,25 @@ export function StudentDashboardPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cf-text">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-cf-text break-words">
             Welcome back, {user?.fullName}
           </h1>
-          <p className="mt-1 text-sm text-cf-muted flex items-center gap-1.5">
+          <p className="mt-1 text-sm text-cf-muted flex items-center gap-1.5 min-w-0">
             <Building2 className="h-3.5 w-3.5 shrink-0" />
-            <span>{user?.hostel || user?.department || 'Student Maintenance Overview'}</span>
+            <span className="truncate">
+              {user?.hostel || user?.department || 'Student Maintenance Overview'}
+            </span>
           </p>
         </div>
-        <Link to="/student/complaints/new" className="cf-btn-primary">
+        <Link to="/student/complaints/new" className="cf-btn-primary w-full sm:w-auto shrink-0">
           <PlusCircle className="h-4 w-4" />
           <span>Report an Issue</span>
         </Link>
       </div>
 
       {/* KPI Summary Cards */}
-      <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
         <StatCard
           title="Total"
           value={stats.total}
@@ -125,20 +127,20 @@ export function StudentDashboardPage() {
       </div>
 
       {/* Quick Category Launchpad */}
-      <section className="cf-card p-5">
-        <div className="flex items-center justify-between gap-2 mb-3.5">
+      <section className="cf-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div>
             <h2 className="text-sm font-semibold text-cf-text">Quick Report by Category</h2>
             <p className="text-xs text-cf-muted">Jump straight into reporting a specific problem</p>
           </div>
           <Link
             to="/student/complaints/new"
-            className="text-xs font-semibold text-orange-600 hover:text-orange-500 dark:text-orange-400"
+            className="text-xs font-semibold text-orange-600 hover:text-orange-500 dark:text-orange-400 shrink-0"
           >
             All options →
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid grid-cols-2 min-[480px]:grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
           {COMPLAINT_CATEGORIES.map((category) => {
             const meta = CATEGORY_META[category] || CATEGORY_META.Other;
             const Icon = meta.icon;
@@ -146,12 +148,12 @@ export function StudentDashboardPage() {
               <Link
                 key={category}
                 to={`/student/complaints/new?category=${encodeURIComponent(category)}`}
-                className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-cf-border bg-cf-bg px-3 py-3 text-center hover:border-orange-500/40 hover:bg-orange-500/5 transition-all"
+                className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-cf-border bg-cf-bg px-2.5 py-3 text-center hover:border-orange-500/40 hover:bg-orange-500/5 transition-all"
               >
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cf-surface border border-cf-border text-cf-text group-hover:border-orange-500/30 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
                   <Icon className="h-4 w-4" />
                 </div>
-                <span className="text-xs font-medium text-cf-text line-clamp-1">{category}</span>
+                <span className="text-xs font-medium text-cf-text leading-tight">{category}</span>
               </Link>
             );
           })}
@@ -160,8 +162,8 @@ export function StudentDashboardPage() {
 
       {/* Main Content Split: Recent Activity + Quick Actions */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className="cf-card overflow-hidden lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-cf-border px-5 py-4">
+        <section className="cf-card overflow-hidden lg:col-span-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cf-border px-4 sm:px-5 py-4">
             <div>
               <h2 className="text-base font-semibold text-cf-text">Recent Issue Activity</h2>
               <p className="text-xs text-cf-muted">Your latest maintenance requests and updates</p>
@@ -204,12 +206,14 @@ export function StudentDashboardPage() {
                         <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cf-elevated text-cf-muted">
                           <CatIcon className="h-4 w-4" />
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <span className="font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">
                               {item.ticket_number}
                             </span>
-                            <span className="text-xs text-cf-muted">• {item.building_name}</span>
+                            <span className="text-xs text-cf-muted truncate">
+                              • {item.building_name}
+                            </span>
                           </div>
                           <p className="mt-0.5 truncate text-sm font-semibold text-cf-text">
                             {item.title}
@@ -219,7 +223,7 @@ export function StudentDashboardPage() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0 pl-12 sm:pl-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0 pl-0 min-[360px]:pl-12 sm:pl-0">
                         <PriorityBadge priority={item.priority} />
                         <StatusBadge status={item.status} />
                       </div>

@@ -9,13 +9,13 @@ export function Pagination({ page, totalPages, total, limit, onPageChange }) {
   const end = Math.min(page * limit, total);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-cf-border bg-cf-surface px-5 py-3.5 text-sm">
-      <p className="text-xs sm:text-sm text-cf-muted">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-cf-border bg-cf-surface px-4 sm:px-5 py-3.5 text-sm">
+      <p className="text-xs sm:text-sm text-cf-muted text-center sm:text-left">
         Showing <span className="font-semibold text-cf-text">{start}</span> to{' '}
         <span className="font-semibold text-cf-text">{end}</span> of{' '}
         <span className="font-semibold text-cf-text">{total}</span> results
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={() => onPageChange(page - 1)}

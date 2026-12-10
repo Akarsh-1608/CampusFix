@@ -161,7 +161,7 @@ export function NotificationsPage() {
         <div className="cf-card divide-y divide-cf-border">
           {[1, 2, 3, 4].map((item) => (
             <div key={item} className="p-5 animate-pulse space-y-2">
-              <div className="h-4 w-48 rounded bg-cf-elevated" />
+              <div className="h-4 w-36 sm:w-48 rounded bg-cf-elevated" />
               <div className="h-3.5 w-3/4 rounded bg-cf-elevated" />
             </div>
           ))}
@@ -196,19 +196,19 @@ export function NotificationsPage() {
                   >
                     <CircleDot className="h-4 w-4" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-cf-text">{item.title}</p>
+                      <p className="text-sm font-semibold text-cf-text break-words">{item.title}</p>
                       {!item.isRead && (
                         <span className="h-2 w-2 rounded-full bg-orange-600 shrink-0" />
                       )}
                     </div>
-                    <p className="mt-1 text-sm text-cf-muted">{item.message}</p>
+                    <p className="mt-1 text-sm text-cf-muted break-words">{item.message}</p>
                     <p className="mt-1.5 text-xs text-cf-muted">{formatDateTime(item.createdAt)}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0 sm:ml-4">
+                <div className="flex flex-wrap items-center gap-2 shrink-0 sm:ml-4">
                   {item.complaintId && (
                     <Link
                       to={`${detailBasePath}/${item.complaintId}`}

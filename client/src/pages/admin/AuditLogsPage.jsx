@@ -50,19 +50,19 @@ export function AuditLogsPage() {
         </p>
       </div>
 
-      <div className="cf-card p-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <form onSubmit={handleSearch} className="flex flex-1 gap-2">
-          <div className="relative flex-1">
+      <div className="cf-card p-3.5 sm:p-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <form onSubmit={handleSearch} className="flex flex-1 flex-col min-[400px]:flex-row gap-2 min-w-0">
+          <div className="relative flex-1 min-w-0">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cf-muted" />
             <input
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by actor name, email, or action..."
+              placeholder="Search actor name, email, or action..."
               className="cf-input pl-9"
             />
           </div>
-          <button type="submit" className="cf-btn-secondary shrink-0">
+          <button type="submit" className="cf-btn-secondary shrink-0 w-full min-[400px]:w-auto">
             Search
           </button>
         </form>
@@ -105,11 +105,11 @@ export function AuditLogsPage() {
           <div className="divide-y divide-cf-border md:hidden">
             {logs.map((entry) => (
               <div key={entry.id} className="p-4 space-y-2 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-semibold text-orange-600 dark:text-orange-400">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono font-semibold text-orange-600 dark:text-orange-400 break-all">
                     {entry.action}
                   </span>
-                  <span className="rounded-md bg-cf-elevated px-2 py-0.5 text-[10px] font-semibold uppercase text-cf-muted">
+                  <span className="rounded-md bg-cf-elevated px-2 py-0.5 text-[10px] font-semibold uppercase text-cf-muted shrink-0">
                     {entry.entityType}
                   </span>
                 </div>

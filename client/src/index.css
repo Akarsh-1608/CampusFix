@@ -32,6 +32,7 @@
   html {
     background-color: var(--cf-bg);
     color: var(--cf-text);
+    overflow-x: clip;
     transition: background-color 180ms ease, color 180ms ease;
   }
 
@@ -39,7 +40,7 @@
     background-color: var(--cf-bg);
     color: var(--cf-text);
     @apply font-sans antialiased selection:bg-orange-500/20 selection:text-orange-700 dark:selection:text-orange-300;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -60,14 +61,14 @@
     background-color: var(--cf-surface);
     color: var(--cf-text);
     border: 1px solid var(--cf-border-strong);
-    @apply block w-full rounded-xl px-3.5 py-2.5 text-sm placeholder:text-cf-muted focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:opacity-60 transition-colors;
+    @apply block w-full min-w-0 rounded-xl px-3.5 py-2.5 text-sm placeholder:text-cf-muted focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:opacity-60 transition-colors;
   }
 
   .cf-select {
     background-color: var(--cf-surface);
     color: var(--cf-text);
     border: 1px solid var(--cf-border-strong);
-    @apply rounded-xl px-3 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:opacity-60 transition-colors;
+    @apply min-w-0 rounded-xl px-3 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:opacity-60 transition-colors;
   }
 
   .cf-btn-primary {

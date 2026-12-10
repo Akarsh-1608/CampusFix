@@ -79,20 +79,22 @@ export function ProfilePage() {
 
             <div className="border-t border-cf-border pt-4 text-left text-xs space-y-2">
               {user?.studentId && (
-                <div className="flex justify-between gap-2">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-cf-muted">Student ID</span>
                   <span className="font-mono font-medium text-cf-text">{user.studentId}</span>
                 </div>
               )}
               {user?.staffSpecialization && (
-                <div className="flex justify-between gap-2">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-cf-muted">Trade</span>
-                  <span className="font-medium text-cf-text">{user.staffSpecialization}</span>
+                  <span className="font-medium text-cf-text text-right">
+                    {user.staffSpecialization}
+                  </span>
                 </div>
               )}
-              <div className="flex justify-between gap-2">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-cf-muted">Member since</span>
-                <span className="font-medium text-cf-text">
+                <span className="font-medium text-cf-text text-right">
                   {formatDateTime(user?.createdAt)}
                 </span>
               </div>
@@ -101,7 +103,7 @@ export function ProfilePage() {
         </aside>
 
         <div className="lg:col-span-8">
-          <form onSubmit={handleSubmit} className="cf-card p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="cf-card p-5 sm:p-6 space-y-5">
             <div className="flex items-center gap-2 border-b border-cf-border pb-4">
               <UserIcon className="h-4 w-4 text-orange-600 dark:text-orange-400" />
               <h3 className="text-base font-semibold text-cf-text">Personal Information</h3>

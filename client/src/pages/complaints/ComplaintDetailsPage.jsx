@@ -656,10 +656,10 @@ export function ComplaintDetailsPage() {
               </form>
             ) : (
               <>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-cf-text">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-cf-text break-words">
                   {complaint.title}
                 </h1>
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-cf-text/90">
+                <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-cf-text/90">
                   {complaint.description}
                 </p>
 
@@ -931,7 +931,7 @@ export function ComplaintDetailsPage() {
               </div>
 
               {!rejecting ? (
-                <div className="flex gap-2">
+                <div className="flex flex-col min-[360px]:flex-row gap-2">
                   <button
                     type="button"
                     disabled={respondingAssign}
@@ -1059,11 +1059,11 @@ export function ComplaintDetailsPage() {
 
               <div className="space-y-2 border-b border-cf-border pb-4">
                 <label className="block text-xs font-medium text-cf-muted">Priority level</label>
-                <div className="flex gap-2">
+                <div className="flex flex-col min-[340px]:flex-row gap-2">
                   <select
                     value={priorityDraft}
                     onChange={(e) => setPriorityDraft(e.target.value)}
-                    className="cf-select flex-1"
+                    className="cf-select flex-1 min-w-0"
                   >
                     {COMPLAINT_PRIORITIES.map((p) => (
                       <option key={p} value={p}>
@@ -1166,7 +1166,7 @@ export function ComplaintDetailsPage() {
                     placeholder="Describe what is still broken or unresolved..."
                     className="cf-input"
                   />
-                  <div className="flex gap-2">
+                  <div className="flex flex-col min-[360px]:flex-row gap-2">
                     <button type="submit" disabled={reopening} className="cf-btn-primary flex-1">
                       {reopening && <Loader2 className="h-4 w-4 animate-spin" />}
                       <span>Confirm Reopen</span>
@@ -1193,7 +1193,7 @@ export function ComplaintDetailsPage() {
                   <Building2 className="h-3.5 w-3.5" />
                   Location
                 </dt>
-                <dd className="text-right font-medium text-cf-text">
+                <dd className="text-right font-medium text-cf-text min-w-0 break-words">
                   {complaint.buildingName || 'Campus'}
                   {complaint.buildingCode ? ` (${complaint.buildingCode})` : ''}
                   {complaint.hostelOrDepartment && (
@@ -1214,7 +1214,7 @@ export function ComplaintDetailsPage() {
 
               <div className="border-t border-cf-border pt-3 flex items-start justify-between gap-3">
                 <dt className="text-cf-muted shrink-0">Reported by</dt>
-                <dd className="text-right font-medium text-cf-text">
+                <dd className="text-right font-medium text-cf-text min-w-0 break-words">
                   {complaint.creatorName || 'Student'}
                   {complaint.creatorStudentId && (
                     <div className="text-cf-muted font-normal">{complaint.creatorStudentId}</div>
@@ -1224,7 +1224,7 @@ export function ComplaintDetailsPage() {
 
               <div className="border-t border-cf-border pt-3 flex items-start justify-between gap-3">
                 <dt className="text-cf-muted shrink-0">Assigned to</dt>
-                <dd className="text-right font-medium text-cf-text">
+                <dd className="text-right font-medium text-cf-text min-w-0 break-words">
                   {complaint.assigneeName ? (
                     <>
                       <span>{complaint.assigneeName}</span>
@@ -1245,20 +1245,20 @@ export function ComplaintDetailsPage() {
                 </dd>
               </div>
 
-              <div className="border-t border-cf-border pt-3 flex items-center justify-between gap-3">
+              <div className="border-t border-cf-border pt-3 flex flex-wrap items-center justify-between gap-2">
                 <dt className="flex items-center gap-1.5 text-cf-muted">
                   <Clock className="h-3.5 w-3.5" />
                   SLA Due
                 </dt>
-                <dd className="font-medium text-cf-text">{formatDateTime(complaint.dueAt)}</dd>
+                <dd className="font-medium text-cf-text text-right">{formatDateTime(complaint.dueAt)}</dd>
               </div>
 
-              <div className="border-t border-cf-border pt-3 flex items-center justify-between gap-3">
+              <div className="border-t border-cf-border pt-3 flex flex-wrap items-center justify-between gap-2">
                 <dt className="flex items-center gap-1.5 text-cf-muted">
                   <Calendar className="h-3.5 w-3.5" />
                   Created
                 </dt>
-                <dd className="text-cf-muted">{formatDateTime(complaint.createdAt)}</dd>
+                <dd className="text-cf-muted text-right">{formatDateTime(complaint.createdAt)}</dd>
               </div>
             </dl>
           </section>

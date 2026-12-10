@@ -150,8 +150,8 @@ export function StaffManagementPage() {
                   </div>
                 </div>
 
-                <div className="flex items-end gap-2 border-t border-cf-border pt-3">
-                  <div className="flex-1">
+                <div className="flex flex-col min-[380px]:flex-row min-[380px]:items-end gap-2 border-t border-cf-border pt-3">
+                  <div className="flex-1 min-w-0">
                     <label className="block text-xs font-medium text-cf-muted">
                       Trade specialization
                     </label>
@@ -169,7 +169,7 @@ export function StaffManagementPage() {
                     type="button"
                     disabled={busy || !changed}
                     onClick={() => handleSaveSpecialization(member)}
-                    className="cf-btn-primary py-2 px-3 text-xs shrink-0"
+                    className="cf-btn-primary py-2 px-3 text-xs shrink-0 w-full min-[380px]:w-auto"
                   >
                     {busy ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

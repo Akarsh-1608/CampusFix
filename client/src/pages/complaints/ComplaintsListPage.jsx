@@ -246,29 +246,32 @@ export function ComplaintsListPage() {
       </div>
 
       {/* Search & Filters */}
-      <div className="cf-card p-4 space-y-3">
+      <div className="cf-card p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <form onSubmit={handleSearchSubmit} className="relative flex-1 flex gap-2">
-            <div className="relative flex-1">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative flex-1 flex flex-col min-[400px]:flex-row gap-2 min-w-0"
+          >
+            <div className="relative flex-1 min-w-0">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cf-muted" />
               <input
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search by ticket code, title, room, or description..."
+                placeholder="Search ticket, title, or room..."
                 className="cf-input pl-9"
               />
             </div>
-            <button type="submit" className="cf-btn-secondary shrink-0 px-4">
+            <button type="submit" className="cf-btn-secondary shrink-0 px-4 w-full min-[400px]:w-auto">
               Search
             </button>
           </form>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowFilters((prev) => !prev)}
-              className={`cf-btn-secondary ${
+              className={`cf-btn-secondary flex-1 sm:flex-initial ${
                 showFilters || activeFilterCount > 0 ? 'border-orange-500/60 text-orange-600 dark:text-orange-400' : ''
               }`}
             >
@@ -351,11 +354,11 @@ export function ComplaintsListPage() {
               ))}
             </select>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2 min-w-0">
               <select
                 value={filters.sortBy}
                 onChange={handleFilterChange('sortBy')}
-                className="cf-select flex-1"
+                className="cf-select flex-1 min-w-0"
                 aria-label="Sort by"
               >
                 <option value="created_at">Newest First</option>
@@ -366,7 +369,7 @@ export function ComplaintsListPage() {
               <select
                 value={filters.sortOrder}
                 onChange={handleFilterChange('sortOrder')}
-                className="cf-select w-24"
+                className="cf-select w-20 sm:w-24 shrink-0"
                 aria-label="Sort direction"
               >
                 <option value="desc">Desc</option>
@@ -408,98 +411,95 @@ export function ComplaintsListPage() {
             </button>
           }
         />
-      ) : viewMode === 'table' ? (
-        <div className="cf-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-left text-sm">
-              <thead className="border-b border-cf-border bg-cf-elevated/60 text-xs font-semibold uppercase tracking-wider text-cf-muted">
-                <tr>
-                  <th className="px-5 py-3.5">Issue</th>
-                  <th className="px-4 py-3.5">Location</th>
-                  <th className="px-4 py-3.5">Priority</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5">Updated</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cf-border">
-                {complaints.map((item) => {
-                  const CatIcon = CATEGORY_META[item.category]?.icon || ClipboardList;
-                  return (
-                    <tr
-                      key={item.id}
-                      className="hover:bg-cf-elevated/45 transition-colors"
-                    >
-                      <td className="px-5 py-4">
-                        <Link to={`${detailBasePath}/${item.id}`} className="group block">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">
-                              {item.ticketNumber}
-                            </span>
-                            {item.isOverdue && (
-                              <span className="inline-flex items-center gap-1 rounded bg-red-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400">
-                                <AlertTriangle className="h-3 w-3" />
-                                Overdue
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 font-semibold text-cf-text group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                            {item.title}
-                          </p>
-                          <div className="mt-1 flex items-center gap-2 text-xs text-cf-muted">
-                            <CatIcon className="h-3.5 w-3.5" />
-                            <span>{item.category}</span>
-                            {item.assigneeName && (
-                              <span>· Assigned to {item.assigneeName}</span>
-                            )}
-                          </div>
-                        </Link>
-                      </td>
-                      <td className="px-4 py-4 text-xs text-cf-muted">
-                        <p className="font-medium text-cf-text">
-                          {item.buildingName || 'Campus'}
-                        </p>
-                        <p className="mt-0.5">
-                          {item.hostelOrDepartment}
-                          {item.roomNumber ? ` · Rm ${item.roomNumber}` : ''}
-                        </p>
-                      </td>
-                      <td className="px-4 py-4">
-                        <PriorityBadge priority={item.priority} />
-                      </td>
-                      <td className="px-4 py-4">
-                        <StatusBadge status={item.status} />
-                      </td>
-                      <td className="px-4 py-4 text-xs text-cf-muted whitespace-nowrap">
-                        {formatShortDate(item.updatedAt || item.createdAt)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <Pagination
-            page={meta.page}
-            totalPages={meta.totalPages}
-            total={meta.total}
-            limit={meta.limit}
-            onPageChange={(nextPage) => setFilters((prev) => ({ ...prev, page: nextPage }))}
-          />
-        </div>
       ) : (
         <div className="cf-card overflow-hidden">
-          <div className="grid grid-cols-1 divide-y divide-cf-border md:grid-cols-2 md:divide-y-0 md:gap-px md:bg-cf-border">
+          {viewMode === 'table' && (
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[780px] text-left text-sm">
+                <thead className="border-b border-cf-border bg-cf-elevated/60 text-xs font-semibold uppercase tracking-wider text-cf-muted">
+                  <tr>
+                    <th className="px-5 py-3.5">Issue</th>
+                    <th className="px-4 py-3.5">Location</th>
+                    <th className="px-4 py-3.5">Priority</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5">Updated</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-cf-border">
+                  {complaints.map((item) => {
+                    const CatIcon = CATEGORY_META[item.category]?.icon || ClipboardList;
+                    return (
+                      <tr
+                        key={item.id}
+                        className="hover:bg-cf-elevated/45 transition-colors"
+                      >
+                        <td className="px-5 py-4">
+                          <Link to={`${detailBasePath}/${item.id}`} className="group block">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">
+                                {item.ticketNumber}
+                              </span>
+                              {item.isOverdue && (
+                                <span className="inline-flex items-center gap-1 rounded bg-red-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400">
+                                  <AlertTriangle className="h-3 w-3" />
+                                  Overdue
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 font-semibold text-cf-text group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                              {item.title}
+                            </p>
+                            <div className="mt-1 flex items-center gap-2 text-xs text-cf-muted">
+                              <CatIcon className="h-3.5 w-3.5" />
+                              <span>{item.category}</span>
+                              {item.assigneeName && (
+                                <span>· Assigned to {item.assigneeName}</span>
+                              )}
+                            </div>
+                          </Link>
+                        </td>
+                        <td className="px-4 py-4 text-xs text-cf-muted">
+                          <p className="font-medium text-cf-text">
+                            {item.buildingName || 'Campus'}
+                          </p>
+                          <p className="mt-0.5">
+                            {item.hostelOrDepartment}
+                            {item.roomNumber ? ` · Rm ${item.roomNumber}` : ''}
+                          </p>
+                        </td>
+                        <td className="px-4 py-4">
+                          <PriorityBadge priority={item.priority} />
+                        </td>
+                        <td className="px-4 py-4">
+                          <StatusBadge status={item.status} />
+                        </td>
+                        <td className="px-4 py-4 text-xs text-cf-muted whitespace-nowrap">
+                          {formatShortDate(item.updatedAt || item.createdAt)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div
+            className={`${
+              viewMode === 'table' ? 'md:hidden ' : ''
+            }grid grid-cols-1 divide-y divide-cf-border md:grid-cols-2 md:divide-y-0 md:gap-px md:bg-cf-border`}
+          >
             {complaints.map((item) => {
               const CatIcon = CATEGORY_META[item.category]?.icon || ClipboardList;
               return (
                 <Link
                   key={item.id}
                   to={`${detailBasePath}/${item.id}`}
-                  className="group flex flex-col justify-between bg-cf-surface p-5 hover:bg-cf-elevated/45 transition-colors"
+                  className="group flex flex-col justify-between bg-cf-surface p-4 sm:p-5 hover:bg-cf-elevated/45 transition-colors min-w-0"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <span className="font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">
                           {item.ticketNumber}
                         </span>
@@ -514,25 +514,27 @@ export function ComplaintsListPage() {
                       <StatusBadge status={item.status} />
                     </div>
 
-                    <h3 className="mt-3 text-base font-semibold text-cf-text group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-1">
+                    <h3 className="mt-3 text-base font-semibold text-cf-text group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-2 break-words">
                       {item.title}
                     </h3>
 
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-cf-muted">
                       <span className="inline-flex items-center gap-1.5">
-                        <CatIcon className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" />
+                        <CatIcon className="h-3.5 w-3.5 shrink-0 text-orange-600 dark:text-orange-400" />
                         {item.category}
                       </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Building2 className="h-3.5 w-3.5" />
-                        {item.buildingName || 'Campus'}
-                        {item.roomNumber ? ` · Rm ${item.roomNumber}` : ''}
+                      <span className="inline-flex items-center gap-1.5 min-w-0">
+                        <Building2 className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">
+                          {item.buildingName || 'Campus'}
+                          {item.roomNumber ? ` · Rm ${item.roomNumber}` : ''}
+                        </span>
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-cf-border pt-3 text-xs text-cf-muted">
-                    <span className="truncate">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-cf-border pt-3 text-xs text-cf-muted">
+                    <span className="truncate min-w-0">
                       {item.assigneeName
                         ? `Technician: ${item.assigneeName}`
                         : `Reported ${formatShortDate(item.createdAt)}`}

@@ -388,7 +388,7 @@ export function CreateComplaintPage() {
               <span className="block text-sm font-medium text-cf-text">
                 Urgency &amp; Priority
               </span>
-              <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="mt-2 grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {COMPLAINT_PRIORITIES.map((priority) => {
                   const meta = PRIORITY_META[priority];
                   const active = form.priority === priority;
@@ -612,8 +612,8 @@ export function CreateComplaintPage() {
         </div>
 
         {/* Sticky Summary Sidebar */}
-        <aside className="lg:col-span-4">
-          <div className="cf-card sticky top-24 p-5 sm:p-6 space-y-5">
+        <aside className="lg:col-span-4 min-w-0">
+          <div className="cf-card lg:sticky lg:top-24 p-5 sm:p-6 space-y-5">
             <div>
               <h3 className="text-sm font-semibold text-cf-text">Ticket Summary</h3>
               <p className="mt-0.5 text-xs text-cf-muted">
@@ -697,7 +697,7 @@ export function CreateComplaintPage() {
             aria-hidden="true"
           />
 
-          <div className="cf-card cf-modal-enter relative z-10 w-full max-w-md p-6 sm:p-8 text-center">
+          <div className="cf-card cf-modal-enter relative z-10 w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-8 text-center">
             <div className="cf-check-circle mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-8 ring-emerald-500/10">
               <svg
                 viewBox="0 0 24 24"
